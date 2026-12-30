@@ -85,29 +85,61 @@ The developer-admin profile successfully listed the bucket and confirmed the upl
 
 ## 5. Key Findings
 
-### Finding 1: Broad Administrative Access
+### Finding 1: Excessive Administrative Privileges
 
-**Severity:** Medium
+**Severity: High**
 
-The developer-admin account has AdministratorAccess, providing extensive permissions.
+The developer-admin account has AdministratorAccess, providing broad control over IAM users, policies and cloud resources.
 
-**Recommendation:** Restrict administrative access and use separate accounts for routine operations.
+**Business Impact:**
+
+If an attacker compromises this account, they can create additional administrator users, attach privileged policies and generate new access keys. These additional accounts and credentials may remain active even after the original user's password is reset. This creates a persistent unauthorized access risk and could lead to exposure, modification or deletion of sensitive borrower records.
+
+**Recommendation:**
+
+Replace AdministratorAccess with a custom `DeveloperResourceManagementPolicy`. It should permit only approved application-resource management and necessary read-only IAM operations.
+
+The developer would lose unrestricted IAM user creation, policy attachment, access-key management and administrative control over unrelated cloud resources.
 
 ### Finding 2: Excessive S3 Permissions
 
-**Severity:** Medium
+**Severity: Medium**
 
-The application-user has AmazonS3FullAccess, which may exceed the application's actual requirements.
+The application-user has AmazonS3FullAccess, allowing broad S3 operations across accessible buckets and objects.
 
-**Recommendation:** Implement a custom least-privilege policy with access limited to necessary S3 resources and actions.
+**Business Impact:**
+
+If these credentials are compromised, an attacker could access sensitive borrower files, modify stored loan documents or delete important application data. This could affect data confidentiality, integrity and lending operations.
+
+**Recommendation:**
+
+Replace AmazonS3FullAccess with a custom `MicrofinanceApplicationS3Policy`.
+
+Restrict access to the approved application bucket and allow only necessary actions, such as listing the bucket, reading required objects and uploading application files.
+
+The application would lose unrestricted access to other S3 buckets and unnecessary deletion or administrative permissions.
 
 ### Finding 3: Unexpected Auditor Write Access
 
-**Severity:** Requires validation
+**Severity: Requires validation**
 
 The security-auditor successfully uploaded an object despite having ReadOnlyAccess attached.
 
-**Recommendation:** Validate this behaviour against a real AWS test environment or an independent IAM policy evaluation tool before treating it as a confirmed cloud vulnerability.
+**Business Impact:**
+
+If similar write access exists in the actual cloud environment, an unauthorized user could modify or introduce objects in storage. This could affect the integrity of borrower records and audit evidence.
+
+**Recommendation:**
+
+Validate this behaviour against a real AWS test environment or an independent IAM policy evaluation tool. Confirm that the auditor can only perform approved read operations and cannot upload, modify or delete objects.
+
+
+
+
+
+
+
+
 
 ## 6. LocalStack Testing Limitation
 
