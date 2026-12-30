@@ -8,11 +8,11 @@
 **Task:** Task 2 – IAM Least-Privilege Audit  
 **Environment:** Kali Linux, Docker, LocalStack and AWS CLI
 
-The purpose of this audit was to review IAM users, attached policies and S3 permissions in a simulated cloud environment. The assessment focused on identifying excessive permissions and recommending least-privilege access.
+The purpose of this audit was to review IAM users, attached policies and S3 permissions in a simulated cloud environment.
 
 ## 2. IAM Users Identified
 
-Three IAM users were created and reviewed in the LocalStack environment.
+Three IAM users were created and reviewed.
 
 | IAM User | Attached Policy | Intended Role |
 |---|---|---|
@@ -24,33 +24,33 @@ Three IAM users were created and reviewed in the LocalStack environment.
 
 ### Developer-admin
 
-The developer-admin user had the AdministratorAccess policy attached.
+The developer-admin user had AdministratorAccess attached.
 
-This policy provides broad administrative permissions. Such access should only be assigned to authorized administrators who genuinely require it.
+This policy provides broad administrative permissions.
 
-**Recommendation:** Protect administrative credentials and avoid using this account for routine application activities.
+**Recommendation:** Restrict administrative access to authorized personnel and protect administrative credentials.
 
 ### Application-user
 
 The application-user had AmazonS3FullAccess attached.
 
-This policy provides broad S3 permissions, including the ability to upload, download and delete objects.
+This policy provides broad S3 permissions, including uploading, downloading and deleting objects.
 
-**Risk:** Full S3 access may be excessive if the application only needs access to a specific bucket.
+**Risk:** The application may have more permissions than required.
 
-**Recommendation:** Replace broad access with a custom policy that allows only the required actions on the microfinance application's designated S3 bucket.
+**Recommendation:** Replace broad access with a custom policy limited to the required bucket and operations.
 
 ### Security-auditor
 
 The security-auditor user had ReadOnlyAccess attached.
 
-This policy is intended to support monitoring and reviewing resources without modifying them.
+This policy is intended to allow resource review without modification.
 
-**Recommendation:** Keep auditor permissions read-only and validate effective permissions before deployment.
+**Recommendation:** Verify read-only permissions through practical testing and policy validation.
 
 ## 4. Practical Permission Testing
 
-The following tests were performed using separate AWS CLI profiles against the LocalStack endpoint.
+The following tests were performed using separate AWS CLI profiles against LocalStack.
 
 | Test | User | Result |
 |---|---|---|
@@ -58,78 +58,75 @@ The following tests were performed using separate AWS CLI profiles against the L
 | Upload test-file.txt | application-user | Successful |
 | List S3 bucket | security-auditor | Successful |
 | Download test-file.txt | security-auditor | Successful |
-| Upload auditor-write-test.txt | security-auditor | Unexpectedly successful |
-| Delete auditor-write-test.txt | application-user | Successful |
-| Verify remaining bucket objects | developer-admin | Successful |
+| Upload auditor-test.txt | security-auditor | Unexpectedly successful |
+| Verify bucket objects | developer-admin | Successful |
 
-### Test Details
+### Application-user Test
 
-**Application-user upload test**
+The application-user successfully uploaded test-file.txt to the microfinance-test-bucket.
 
-A test file named `test-file.txt` was created locally and uploaded to `microfinance-test-bucket`.
+### Security-auditor Read Test
 
-The upload completed successfully.
+The security-auditor successfully listed the bucket and downloaded the test file.
 
-**Security-auditor read test**
+### Security-auditor Write Test
 
-The security-auditor profile successfully listed the bucket and downloaded `test-file.txt`.
+An additional write-permission test was performed.
 
-**Security-auditor write test**
+Unexpectedly, LocalStack allowed the security-auditor to upload auditor-test.txt despite the attached ReadOnlyAccess policy.
 
-An additional test was performed to check whether the security-auditor could upload an object.
+The successful upload was verified by listing the bucket through the developer-admin profile.
 
-Unexpectedly, LocalStack allowed the upload of `auditor-write-test.txt`, even though the user had the ReadOnlyAccess managed policy attached.
+**Evidence:** `task-2/evidence/05-security-auditor-write-test.png.jpeg`
 
-**Cleanup and verification**
+### Verification
 
-The application-user profile successfully deleted `auditor-write-test.txt`.
-
-The developer-admin profile then listed the bucket and confirmed that only `test-file.txt` remained.
+The developer-admin profile successfully listed the bucket and confirmed the uploaded test objects.
 
 ## 5. Key Findings
 
-### Finding 1: Broad administrative access
+### Finding 1: Broad Administrative Access
 
 **Severity:** Medium
 
-The developer-admin account has AdministratorAccess, which provides extensive permissions.
+The developer-admin account has AdministratorAccess, providing extensive permissions.
 
-**Recommendation:** Restrict administrative access to authorized personnel and use separate accounts for daily operations.
+**Recommendation:** Restrict administrative access and use separate accounts for routine operations.
 
-### Finding 2: Excessive S3 permissions
+### Finding 2: Excessive S3 Permissions
 
 **Severity:** Medium
 
-The application-user has AmazonS3FullAccess, which may provide more permissions than the application requires.
+The application-user has AmazonS3FullAccess, which may exceed the application's actual requirements.
 
-**Recommendation:** Create a custom least-privilege policy limited to the required bucket and operations.
+**Recommendation:** Implement a custom least-privilege policy with access limited to necessary S3 resources and actions.
 
-### Finding 3: Unexpected auditor write access in LocalStack
+### Finding 3: Unexpected Auditor Write Access
 
 **Severity:** Requires validation
 
-The security-auditor unexpectedly performed an S3 upload despite having ReadOnlyAccess attached.
+The security-auditor successfully uploaded an object despite having ReadOnlyAccess attached.
 
-**Recommendation:** Validate IAM policy enforcement using AWS IAM simulation or a controlled AWS test environment. Do not treat this LocalStack observation as a confirmed AWS vulnerability.
+**Recommendation:** Validate this behaviour against a real AWS test environment or an independent IAM policy evaluation tool before treating it as a confirmed cloud vulnerability.
 
 ## 6. LocalStack Testing Limitation
 
-LocalStack was used to create a local cloud simulation for IAM and S3 testing.
+LocalStack was used to simulate cloud IAM and S3 services locally.
 
-During the audit, the security-auditor profile successfully performed an upload despite its attached ReadOnlyAccess policy.
+During testing, the security-auditor unexpectedly performed an S3 upload despite having ReadOnlyAccess attached.
 
-This behaviour is recorded as an observed LocalStack IAM policy-enforcement limitation. Actual AWS permission enforcement may differ and must be independently validated before production deployment.
+This is recorded as an observed LocalStack behaviour requiring further validation. It does not establish that AWS production IAM has the same issue.
 
 ## 7. Overall Assessment
 
-The audit successfully identified three IAM users and reviewed their attached managed policies.
+The audit successfully created three IAM users, reviewed their attached policies and performed practical S3 permission tests.
 
-Practical S3 tests confirmed that the application-user could upload and delete objects, while the security-auditor could list and download objects. However, the unexpected auditor upload demonstrated that the local simulation did not enforce the intended read-only restriction during this test.
+The assessment identified broad administrative access, excessive application permissions and unexpected auditor write behaviour in the LocalStack environment.
 
-The project recommends reducing excessive permissions, applying bucket-specific access policies, protecting administrator credentials and validating effective permissions before deployment.
+The results demonstrate the importance of least privilege, permission validation and separation of duties.
 
 ## 8. Conclusion
 
-The IAM audit provided a practical review of identity and access management in a simulated microfinance cloud environment.
+The IAM audit provided practical experience in reviewing cloud identities and access permissions.
 
-The findings highlight the importance of least-privilege access, separation of duties and regular permission reviews. These controls can help protect sensitive borrower information and reduce the risk of unauthorized access or modification.
+The recommended improvements include reducing excessive permissions, applying bucket-specific policies, protecting administrative accounts and independently validating unexpected access behaviour.
