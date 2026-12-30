@@ -114,3 +114,44 @@ Cloud-Security-Review-Microfinance/
 - GitHub repository created and initial files pushed.
 
 Further security assessment activities will be documented as the project progresses.
+## 10. Task 2 – IAM Least-Privilege Audit
+
+### Objective
+
+Review IAM users and attached policies in the local LocalStack environment. Test permissions and identify unexpected access behavior.
+
+### IAM Users Audited
+
+Three IAM users were created and reviewed:
+
+- `developer-admin` – AdministratorAccess
+- `application-user` – AmazonS3FullAccess
+- `security-auditor` – ReadOnlyAccess
+
+### Practical Testing
+
+The following activities were performed:
+
+- Created and reviewed IAM users.
+- Checked attached IAM policies.
+- Tested administrative access.
+- Tested S3 bucket listing and file uploads.
+- Reviewed application and auditor permissions.
+- Recorded unexpected permission behavior.
+
+### Task 2 Documentation
+
+- [IAM Audit Results](task-2/iam-audit-results.md)
+- [IAM Users and Policies](task-2/iam-users-and-policies.md)
+- [Least-Privilege Recommendations](task-2/least-privilege-recommendations.md)
+- [Evidence Commands](task-2/evidence/commands.md)
+
+### Important Testing Limitation
+
+Some permission tests in LocalStack produced unexpected results. For example, the security-auditor account with an attached ReadOnlyAccess policy was able to upload a test file.
+
+These results are recorded as LocalStack lab observations. They do not independently confirm a vulnerability in real AWS. Further validation in an AWS environment is recommended.
+
+### Task 2 Status
+
+**IAM audit and documentation: Completed**
