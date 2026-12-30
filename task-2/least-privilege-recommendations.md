@@ -125,3 +125,20 @@ The recommended approach is to restrict administrator permissions, limit applica
 
 Regular policy reviews, credential management, MFA, and activity monitoring should also be part of the organization's IAM security process.
 
+## 9. Practical Testing Observations
+
+The following observations were recorded during LocalStack testing:
+
+- The application-user successfully uploaded and deleted an S3 test object.
+- The security-auditor successfully listed the S3 bucket and downloaded an existing object.
+- The security-auditor unexpectedly uploaded an object despite having ReadOnlyAccess attached.
+- The uploaded test object was successfully deleted by the application-user.
+- The developer-admin verified that only the original test object remained in the bucket.
+
+These results highlight the importance of testing both allowed and denied operations.
+
+The unexpected auditor write operation is documented as a LocalStack IAM policy-enforcement limitation and requires validation in a real AWS environment.
+
+## 10. Final Recommendation
+
+Before production deployment, the organization should validate all IAM permissions, implement custom least-privilege policies, and confirm that users cannot perform operations outside their assigned responsibilities.

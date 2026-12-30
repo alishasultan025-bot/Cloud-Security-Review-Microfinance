@@ -1,222 +1,135 @@
-# Task 2: IAM Roles and Least Privilege Audit
+# IAM Audit Results – Task 2
 
-## 1. Objective
+## 1. Project Overview
 
-The objective of this task is to review IAM users, attached policies, and access levels in a simulated cloud environment using LocalStack and AWS CLI.
+**Project:** Cloud Security Review for Microfinance Lending Platform  
+**Client:** Ezitech  
+**Intern:** Alisha Sultan Sikandar  
+**Task:** Task 2 – IAM Least-Privilege Audit  
+**Environment:** Kali Linux, Docker, LocalStack and AWS CLI
 
-The audit focuses on identifying excessive permissions, testing user access, and evaluating whether each user has permissions appropriate to their responsibilities.
+The purpose of this audit was to review IAM users, attached policies and S3 permissions in a simulated cloud environment. The assessment focused on identifying excessive permissions and recommending least-privilege access.
 
-## 2. Lab Environment
+## 2. IAM Users Identified
 
-- Operating System: Kali Linux
-- Cloud Simulation: LocalStack
-- Tool: AWS CLI
-- LocalStack Endpoint: http://localhost:4566
-- AWS Region: us-east-1
+Three IAM users were created and reviewed in the LocalStack environment.
 
-## 3. IAM Users and Attached Policies
-
-Three IAM users were created for testing different permission levels.
-
-| IAM User | Attached Policy | Intended Access |
+| IAM User | Attached Policy | Intended Role |
 |---|---|---|
-| developer-admin | AdministratorAccess | Administrative access |
-| application-user | AmazonS3FullAccess | S3 access |
-| security-auditor | ReadOnlyAccess | Read-only access |
+| developer-admin | AdministratorAccess | Administrative management |
+| application-user | AmazonS3FullAccess | Application S3 operations |
+| security-auditor | ReadOnlyAccess | Read-only security auditing |
 
-The attached policies were verified using the AWS CLI command:
+## 3. Policy Review
 
-```bash
-aws iam list-attached-user-policies
-```
+### Developer-admin
 
-The actual tests used the LocalStack endpoint and the appropriate AWS CLI profiles.
+The developer-admin user had the AdministratorAccess policy attached.
 
-## 4. Practical Test Results
+This policy provides broad administrative permissions. Such access should only be assigned to authorized administrators who genuinely require it.
 
-### Test 1: Developer Admin
+**Recommendation:** Protect administrative credentials and avoid using this account for routine application activities.
 
-**User:** developer-admin
+### Application-user
 
-**Attached Policy:** AdministratorAccess
+The application-user had AmazonS3FullAccess attached.
 
-**Test Performed:** Created a temporary IAM user named `dev-permission-test`.
+This policy provides broad S3 permissions, including the ability to upload, download and delete objects.
 
-**Command:**
+**Risk:** Full S3 access may be excessive if the application only needs access to a specific bucket.
 
-```bash
-aws --profile developer-admin --endpoint-url=http://localhost:4566 --region us-east-1 iam create-user --user-name dev-permission-test
-```
+**Recommendation:** Replace broad access with a custom policy that allows only the required actions on the microfinance application's designated S3 bucket.
 
-**Expected Result:** The administrator should be able to create IAM users.
+### Security-auditor
 
-**Actual Result:** SUCCESS
+The security-auditor user had ReadOnlyAccess attached.
 
-The developer-admin profile successfully created the temporary IAM user.
+This policy is intended to support monitoring and reviewing resources without modifying them.
 
-The temporary user was subsequently deleted. Its removal was verified using the `iam list-users` command.
+**Recommendation:** Keep auditor permissions read-only and validate effective permissions before deployment.
 
-**Conclusion:** The administrator profile successfully performed the IAM user creation operation in the LocalStack environment.
+## 4. Practical Permission Testing
 
-### Test 2: Application User
+The following tests were performed using separate AWS CLI profiles against the LocalStack endpoint.
 
-**User:** application-user
-
-**Attached Policy:** AmazonS3FullAccess
-
-**Intended Access:** S3 operations.
-
-The following tests were performed:
-
-| Test | Expected Result | Actual Result |
+| Test | User | Result |
 |---|---|---|
-| List S3 buckets | Allow | SUCCESS |
-| Create S3 bucket | Allow | SUCCESS |
-| Upload file | Allow | SUCCESS |
-| List bucket objects | Allow | SUCCESS |
-| List IAM users | Deny | ALLOWED (unexpected) |
+| List S3 bucket | application-user | Successful |
+| Upload test-file.txt | application-user | Successful |
+| List S3 bucket | security-auditor | Successful |
+| Download test-file.txt | security-auditor | Successful |
+| Upload auditor-write-test.txt | security-auditor | Unexpectedly successful |
+| Delete auditor-write-test.txt | application-user | Successful |
+| Verify remaining bucket objects | developer-admin | Successful |
 
-**Test Bucket:**
+### Test Details
 
-`app-user-test-bucket-20261230`
+**Application-user upload test**
 
-**Test File:**
+A test file named `test-file.txt` was created locally and uploaded to `microfinance-test-bucket`.
 
-`app-test.txt`
+The upload completed successfully.
 
-**Observations:**
+**Security-auditor read test**
 
-1. The application user successfully listed S3 buckets.
-2. The application user successfully created an S3 bucket.
-3. The application user successfully uploaded a test file.
-4. The uploaded file was successfully verified inside the bucket.
-5. The application user also successfully executed the IAM `list-users` operation, despite having only the AmazonS3FullAccess managed policy attached.
+The security-auditor profile successfully listed the bucket and downloaded `test-file.txt`.
 
-**Security Observation:**
+**Security-auditor write test**
 
-The successful IAM listing operation was unexpected because the application user was intended to have S3 access only.
+An additional test was performed to check whether the security-auditor could upload an object.
 
-This indicates that LocalStack did not enforce the expected permission boundary during this test, or that its managed-policy simulation did not behave as expected.
+Unexpectedly, LocalStack allowed the upload of `auditor-write-test.txt`, even though the user had the ReadOnlyAccess managed policy attached.
 
-### Test 3: Security Auditor
+**Cleanup and verification**
 
-**User:** security-auditor
+The application-user profile successfully deleted `auditor-write-test.txt`.
 
-**Attached Policy:** ReadOnlyAccess
+The developer-admin profile then listed the bucket and confirmed that only `test-file.txt` remained.
 
-**Intended Access:** Read-only access.
+## 5. Key Findings
 
-The following tests were performed:
+### Finding 1: Broad administrative access
 
-| Test | Expected Result | Actual Result |
-|---|---|---|
-| List S3 buckets | Allow | SUCCESS |
-| List bucket objects | Allow | SUCCESS |
-| Upload file | Deny | ALLOWED (unexpected) |
+**Severity:** Medium
 
-**Test Bucket:**
+The developer-admin account has AdministratorAccess, which provides extensive permissions.
 
-`app-user-test-bucket-20261230`
+**Recommendation:** Restrict administrative access to authorized personnel and use separate accounts for daily operations.
 
-**Test File:**
+### Finding 2: Excessive S3 permissions
 
-`auditor-test.txt`
+**Severity:** Medium
 
-**Observations:**
+The application-user has AmazonS3FullAccess, which may provide more permissions than the application requires.
 
-1. The auditor successfully listed available S3 buckets.
-2. The auditor successfully listed objects inside the test bucket.
-3. The auditor successfully uploaded `auditor-test.txt`, despite having the ReadOnlyAccess policy attached.
-4. The uploaded file was verified by listing the bucket contents.
+**Recommendation:** Create a custom least-privilege policy limited to the required bucket and operations.
 
-**Security Observation:**
+### Finding 3: Unexpected auditor write access in LocalStack
 
-A read-only auditor should not be able to upload, modify, or delete files.
+**Severity:** Requires validation
 
-The successful upload was unexpected and indicates that LocalStack did not enforce the expected read-only restriction during this test.
+The security-auditor unexpectedly performed an S3 upload despite having ReadOnlyAccess attached.
 
-## 5. Security Findings
+**Recommendation:** Validate IAM policy enforcement using AWS IAM simulation or a controlled AWS test environment. Do not treat this LocalStack observation as a confirmed AWS vulnerability.
 
-### Finding 1: Application User Could List IAM Users
+## 6. LocalStack Testing Limitation
 
-- Severity: Medium (lab observation)
-- Affected User: application-user
-- Attached Policy: AmazonS3FullAccess
-- Expected Behaviour: Access limited to S3 operations.
-- Actual Behaviour: IAM user listing succeeded.
+LocalStack was used to create a local cloud simulation for IAM and S3 testing.
 
-**Recommendation:**
+During the audit, the security-auditor profile successfully performed an upload despite its attached ReadOnlyAccess policy.
 
-Replace broad S3 access with a custom least-privilege policy that grants only the required actions on the specific application bucket.
+This behaviour is recorded as an observed LocalStack IAM policy-enforcement limitation. Actual AWS permission enforcement may differ and must be independently validated before production deployment.
 
-Avoid granting IAM permissions to application users unless explicitly required.
+## 7. Overall Assessment
 
-### Finding 2: Security Auditor Could Upload Files
+The audit successfully identified three IAM users and reviewed their attached managed policies.
 
-- Severity: Medium (lab observation)
-- Affected User: security-auditor
-- Attached Policy: ReadOnlyAccess
-- Expected Behaviour: Read-only access.
-- Actual Behaviour: S3 file upload succeeded.
+Practical S3 tests confirmed that the application-user could upload and delete objects, while the security-auditor could list and download objects. However, the unexpected auditor upload demonstrated that the local simulation did not enforce the intended read-only restriction during this test.
 
-**Recommendation:**
-
-Use a custom read-only policy that grants only the required S3 listing and object-reading actions.
-
-Do not grant object upload, modification, or deletion permissions to the auditor.
-
-### Finding 3: Broad Managed Policies
-
-- Severity: Medium (configuration review)
-- Affected Users: application-user and developer-admin
-- Observation: AmazonS3FullAccess grants broader S3 permissions than an application may require. AdministratorAccess grants extensive administrative permissions.
-
-**Recommendation:**
-
-Use narrowly scoped custom policies and restrict administrative permissions to authorized administrators.
-
-## 6. LocalStack Testing Limitations
-
-The practical tests showed unexpected successful operations outside the intended permission levels.
-
-These results may indicate limitations in LocalStack IAM policy enforcement or managed-policy simulation.
-
-Important points:
-
-- Successful commands do not independently prove that the attached policies authorize those actions.
-- Attached policy configuration and effective runtime permissions must be evaluated separately.
-- These results do not establish that the same behaviour would occur in real AWS.
-- Further validation using AWS IAM policy simulation or a properly configured AWS test environment is recommended.
-
-Therefore, the unexpected results are documented as LocalStack lab observations rather than confirmed AWS vulnerabilities.
-
-## 7. Least-Privilege Recommendations
-
-| IAM User | Current Policy | Recommended Access |
-|---|---|---|
-| developer-admin | AdministratorAccess | Restrict administrative actions to required tasks |
-| application-user | AmazonS3FullAccess | Allow only required actions on the application bucket |
-| security-auditor | ReadOnlyAccess | Allow only required read and listing operations |
-
-Additional recommendations:
-
-1. Avoid unnecessary administrative permissions.
-2. Use custom IAM policies instead of broad managed policies where practical.
-3. Restrict S3 permissions to specific buckets and objects.
-4. Review IAM users and attached policies regularly.
-5. Remove unused access keys.
-6. Rotate exposed or old credentials.
-7. Validate effective permissions before deploying policies in production.
+The project recommends reducing excessive permissions, applying bucket-specific access policies, protecting administrator credentials and validating effective permissions before deployment.
 
 ## 8. Conclusion
 
-Three IAM users were created and assigned different managed policies in the LocalStack environment.
+The IAM audit provided a practical review of identity and access management in a simulated microfinance cloud environment.
 
-Practical tests verified administrative operations, application S3 access, and auditor read/write behaviour.
-
-The audit identified unexpected IAM access behaviour, including IAM user listing by the application user and file uploading by the security auditor.
-
-These observations highlight the importance of least-privilege access, narrowly scoped IAM policies, and effective permission validation.
-
-Further testing in a properly configured AWS environment is necessary to confirm actual IAM enforcement behaviour.
-
+The findings highlight the importance of least-privilege access, separation of duties and regular permission reviews. These controls can help protect sensitive borrower information and reduce the risk of unauthorized access or modification.
