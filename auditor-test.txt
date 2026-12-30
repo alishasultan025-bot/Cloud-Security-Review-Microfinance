@@ -1,0 +1,1 @@
+Security auditor write permission test
