@@ -76,14 +76,27 @@ A test bucket named `microfinance-test-bucket` has been created in the local env
 Refer to [scope.md](scope.md) for the complete project scope.
 
 ## 6. Repository Structure
-
 ```text
 Cloud-Security-Review-Microfinance/
 │
 ├── docker-compose.yml
 ├── scope.md
 ├── README.md
-└── .gitignore
+├── .gitignore
+│
+└── task-2/
+    ├── iam-audit-results.md
+    ├── iam-users-and-policies.md
+    ├── least-privilege-recommendations.md
+    │
+    └── evidence/
+        ├── 01-iam-users.png.jpeg
+        ├── 01-iam-users-after-reset.png.jpeg
+        ├── 03-application-user-policy.png.jpeg
+        ├── 04-security-auditor-s3-write-test.jpeg
+        ├── 05-security-auditor-write-test.png.jpeg
+        ├── 07-application-user-delete-test.png.jpeg
+        └── commands.md
 ```
 
 ## 7. Security and Credential Handling
