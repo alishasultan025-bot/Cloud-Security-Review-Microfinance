@@ -1,0 +1,17 @@
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100     73 100     73   0      0   7275      0                              0100     73 100     73   0      0   7145      0                              0100     73 100     73   0      0   7033      0                              0
+HTTP/1.1 200 OK
+Server: TwistedWeb/26.10.0
+Date: Thu, 31 Dec 2026 18:29:59 GMT
+Content-Type: text/plain
+accept-ranges: bytes
+Last-Modified: Thu, 31 Dec 2026 18:18:47 GMT
+Content-Length: 73
+ETag: "67317e8b046d0be13849f2bc07d47643"
+x-amz-server-side-encryption: AES256
+x-amz-request-id: 181222ba-a288-4747-bc4f-d7bb1fdf89ce
+x-amz-id-2: s9lzHYrFp76ZVxRcpX9+5cjAnEH2ROuNkd2BHfIa6UkFVdtjf5mKR3/eTPFvsiP/XV/VLi31234=
+x-localstack: 2026.12.2
+
+Fictional Borrower ID: TEST-001 | Loan Amount: 50000 | Data: SAMPLE ONLY

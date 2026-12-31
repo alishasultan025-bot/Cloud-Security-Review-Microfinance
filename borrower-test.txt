@@ -1,0 +1,1 @@
+Fictional Borrower ID: TEST-001 | Loan Amount: 50000 | Data: SAMPLE ONLY

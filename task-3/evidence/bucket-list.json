@@ -1,0 +1,20 @@
+{
+    "Buckets": [
+        {
+            "Name": "microfinance-private-test",
+            "CreationDate": "2026-12-31T18:12:29+00:00",
+            "BucketRegion": "us-east-1",
+            "BucketArn": "arn:aws:s3:::microfinance-private-test"
+        },
+        {
+            "Name": "microfinance-public-test",
+            "CreationDate": "2026-12-31T18:12:50+00:00",
+            "BucketRegion": "us-east-1",
+            "BucketArn": "arn:aws:s3:::microfinance-public-test"
+        }
+    ],
+    "Owner": {
+        "ID": "75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a"
+    },
+    "Prefix": null
+}

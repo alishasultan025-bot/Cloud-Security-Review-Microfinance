@@ -168,3 +168,49 @@ These results are recorded as LocalStack lab observations. They do not independe
 ### Task 2 Status
 
 **IAM audit and documentation: Completed**
+## 11. Task 3 – S3 Storage Security Audit
+
+### Objective
+
+Assess S3 storage security configurations in the local LocalStack environment, focusing on public access, encryption, bucket ACLs, and CORS.
+
+### Buckets Assessed
+
+Two test buckets were created and reviewed:
+
+- `microfinance-private-test`
+- `microfinance-public-test`
+
+### Practical Testing
+
+The following activities were performed:
+
+- Reviewed bucket access control and ACL configurations.
+- Checked Public Access Block settings.
+- Verified server-side encryption using AES256.
+- Checked CORS configuration.
+- Simulated public object access using a controlled bucket policy.
+- Tested anonymous access to a fictional borrower test file.
+- Removed the public bucket policy and restored Public Access Block settings.
+- Recorded the unexpected LocalStack behavior after remediation.
+
+### Task 3 Documentation
+
+- [Storage Security Audit](task-3/storage-security-audit.md)
+- [S3 Security Checklist](task-3/s3-security-checklist.md)
+- [Testing Commands](task-3/commands.md)
+- [Evidence Folder](task-3/evidence/)
+
+### Important Testing Limitation
+
+After removing the public bucket policy and enabling all four Public Access Block settings, LocalStack continued returning HTTP 200 for an anonymous object request.
+
+This unexpected emulator behavior is documented in the audit report. Remediation should be independently validated in a real AWS environment before treating the bucket as secure.
+
+All test borrower information used in this assessment is fictional. No real customer data was used.
+
+### Task 3 Status
+
+**S3 storage security assessment and documentation: Completed**
+
+**Validation note:** LocalStack remediation behavior requires further verification in real AWS.
