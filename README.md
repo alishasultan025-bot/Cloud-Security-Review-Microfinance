@@ -214,3 +214,23 @@ All test borrower information used in this assessment is fictional. No real cust
 **S3 storage security assessment and documentation: Completed**
 
 **Validation note:** LocalStack remediation behavior requires further verification in real AWS.
+## Task 4: Logging and Monitoring Gaps Review
+
+### Objective
+Reviewed LocalStack logging visibility and identified CloudTrail and monitoring limitations.
+
+### Tests Performed
+- Created an S3 test bucket.
+- Uploaded a test file.
+- Deleted the test file.
+- Reviewed LocalStack runtime logs.
+- Tested CloudTrail API availability.
+
+### Key Findings
+- S3 operations appeared in LocalStack runtime logs.
+- CloudTrail was unavailable under the active LocalStack Freemium license.
+- Centralized audit logging and automatic alerts were not configured.
+
+### Deliverables
+- [Logging and Monitoring Audit Report](task-4/logging-monitoring-gaps.md)
+- [LocalStack Logging Evidence](task-4/evidence/localstack-logging-test.txt)
